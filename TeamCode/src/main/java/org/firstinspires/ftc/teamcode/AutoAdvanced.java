@@ -64,7 +64,7 @@ public class AutoAdvanced extends LinearOpMode {
     private static final double SHOOT_SECONDS = 5.0;
     // Max time to wait for the flywheel to reach TARGET_RPM before giving up
     // on the shot and going to park.
-    private static final double SPINUP_TIMEOUT_SECONDS = 5.0;
+    private static final double SPINUP_TIMEOUT_SECONDS = 10.0;
 
     // Default speeds for the maneuvers. Lower = slower but more repeatable.
     private static final double DRIVE_POWER = 0.4;
@@ -100,6 +100,7 @@ public class AutoAdvanced extends LinearOpMode {
         // =====================================================================
         // STEP 1-3: shoot the pre-loaded pollen, then shut the shooter down.
         // =====================================================================
+        driveBackward(3);
         shootPreloads(SHOOT_SECONDS);
 
         // =====================================================================

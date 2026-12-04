@@ -57,9 +57,9 @@ public class RobotHardware {
     // Default power levels for the mechanisms. Tune these for your robot.
     // Positive intake power should pull game elements IN; flip the sign (or the
     // motor direction below) if it spits them out instead.
-    public static final double INTAKE_POWER  = 0.35;
-    public static final double SHOOTER_POWER = 0.52;
-    public static final double INTAKE2_POWER = 0.6;   // secondary (feed) intake
+    public static final double INTAKE_POWER  = 0.25;
+    public static final double SHOOTER_POWER = 1.0;
+    public static final double INTAKE2_POWER = 0.4;   // secondary (feed) intake
 
     // ------------------------------------------------------------------
     //  Shooter flywheel speed  --  TUNE THESE
@@ -83,11 +83,11 @@ public class RobotHardware {
     // On this robot a HIGHER servo value LOWERS the gate.
     //
     // Servo position (0.0-1.0) when the gate is OPEN. Adjust to your mounting.
-    public static final double GATE_OPEN_POSITION = 0.130;
+    public static final double GATE_OPEN_POSITION = 0.175;
     // Servo position when the gate is CLOSED: GATE_TRAVEL_DEGREES further from open.
     // Opening the gate moves it back exactly GATE_TRAVEL_DEGREES.
     //public static final double GATE_CLOSED_POSITION = GATE_OPEN_POSITION + (GATE_TRAVEL_DEGREES / SERVO_RANGE_DEGREES);
-    public static final double GATE_CLOSED_POSITION = 0.300;
+    public static final double GATE_CLOSED_POSITION = 0.260;
 
     // ------------------------------------------------------------------
     //  Encoder / drivetrain geometry  --  TUNE THESE FOR YOUR ROBOT

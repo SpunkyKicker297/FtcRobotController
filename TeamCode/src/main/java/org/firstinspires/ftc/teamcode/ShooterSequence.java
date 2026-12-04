@@ -33,7 +33,7 @@ public class ShooterSequence {
     /** Requested flywheel speed (X-rpm). Set this to the speed that shoots well. */
     public static final double TARGET_RPM = 2600.0;
     /** How close to the target counts as "up to speed". */
-    public static final double RPM_TOLERANCE = 100.0;
+    public static final double RPM_TOLERANCE = 70.0;
     /** RPM must stay within tolerance this long (seconds) before the gate opens,
      *  so a momentary pass through the target doesn't trigger it. */
     public static final double STABLE_SECONDS = .5;
