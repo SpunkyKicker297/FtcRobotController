@@ -69,6 +69,21 @@ public class RobotHardware {
     //   goBILDA 5202 19.2:1                   -> 537.7
     // Check your motor's spec sheet. A wrong value makes the RPM reading wrong.
     public static final double SHOOTER_TICKS_PER_REV = 28.0;
+    // Velocity PIDF for the shooter's closed-loop control.
+    //   F (feedforward) does most of the work: it sets the base power for a
+    //   given speed. F = 32767 / (max ticks per second at full power).
+    //   Free speed of 6000 RPM * 28 / 60 = 2800 ticks/s -> F ~ 11.7.
+    //   If the wheel settles BELOW target, raise F a little; ABOVE, lower it.
+    //   I is 0 on purpose: the SDK default I (3.0) winds up during spin-up and
+    //   causes the overshoot-then-undershoot swing.
+    //   P corrects the remaining error. Raise if recovery is slow; lower if it
+    //   oscillates.
+    public static final double SHOOTER_MAX_RPM = 6000.0;
+    public static final double SHOOTER_kP = 10.0;
+    public static final double SHOOTER_kI = 0.0;
+    public static final double SHOOTER_kD = 0.0;
+    public static final double SHOOTER_kF =
+            32767.0 / (SHOOTER_MAX_RPM * SHOOTER_TICKS_PER_REV / 60.0);
 
     // ------------------------------------------------------------------
     //  Control gate servo  --  TUNE THESE
@@ -158,6 +173,8 @@ public class RobotHardware {
         // keeps shots consistent as the battery drains or pollen loads the wheel.
         shooterMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         shooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        shooterMotor.setVelocityPIDFCoefficients(
+                SHOOTER_kP, SHOOTER_kI, SHOOTER_kD, SHOOTER_kF);
         intake2Motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // Start with the gate closed.
