@@ -84,7 +84,7 @@ public class RobotHardware {
     public static final double SHOOTER_kI = 0.0;
     public static final double SHOOTER_kD = 0.0;
     // Tune this directly. (Was 32767 / 5500 RPM free speed = ~12.8.)
-    public static final double SHOOTER_kF = 12.8;
+    public static final double SHOOTER_kF = 13.4;
     // Battery voltage at which SHOOTER_kF was tuned. Use the voltage you see
     // on the Driver Station while tuning. F is scaled by (this / current volts)
     // so the wheel holds the same RPM as the battery drains.
