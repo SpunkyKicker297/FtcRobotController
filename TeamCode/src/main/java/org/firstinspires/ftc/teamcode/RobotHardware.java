@@ -46,6 +46,8 @@ public class RobotHardware {
     private DcMotor intake2Motor = null;   // secondary intake: feeds pollen into the shooter
     // The shooter is a DcMotorEx so we can read its velocity from the encoder.
     private DcMotorEx shooterMotor = null;
+    private com.qualcomm.robotcore.hardware.VoltageSensor batterySensor = null;
+    private double lastCompVoltage = -1;
 
     // Servo that opens/closes the gate letting pollen into the flywheel.
     private Servo controlGate = null;
@@ -78,13 +80,15 @@ public class RobotHardware {
     //   causes the overshoot-then-undershoot swing.
     //   P corrects the remaining error. Raise if recovery is slow; lower if it
     //   oscillates.
-    public static final double SHOOTER_MAX_RPM = 6000.0;
     public static final double SHOOTER_kP = 10.0;
     public static final double SHOOTER_kI = 0.0;
     public static final double SHOOTER_kD = 0.0;
-    public static final double SHOOTER_kF =
-            32767.0 / (SHOOTER_MAX_RPM * SHOOTER_TICKS_PER_REV / 60.0);
-
+    // Tune this directly. (Was 32767 / 5500 RPM free speed = ~12.8.)
+    public static final double SHOOTER_kF = 12.8;
+    // Battery voltage at which SHOOTER_kF was tuned. Use the voltage you see
+    // on the Driver Station while tuning. F is scaled by (this / current volts)
+    // so the wheel holds the same RPM as the battery drains.
+    public static final double SHOOTER_TUNED_VOLTAGE = 12.33;
     // ------------------------------------------------------------------
     //  Control gate servo  --  TUNE THESE
     // ------------------------------------------------------------------
@@ -173,8 +177,8 @@ public class RobotHardware {
         // keeps shots consistent as the battery drains or pollen loads the wheel.
         shooterMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         shooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooterMotor.setVelocityPIDFCoefficients(
-                SHOOTER_kP, SHOOTER_kI, SHOOTER_kD, SHOOTER_kF);
+        batterySensor = hardwareMap.voltageSensor.iterator().next();
+        applyShooterPidf();
         intake2Motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // Start with the gate closed.
@@ -317,9 +321,21 @@ public class RobotHardware {
 
     /** Spin the shooter flywheel to a target speed in RPM (closed-loop). */
     public void setShooterRpm(double rpm) {
+        // Re-scale F only when the battery voltage has moved noticeably.
+        if (Math.abs(batterySensor.getVoltage() - lastCompVoltage) > 0.2) {
+            applyShooterPidf();
+        }
         shooterMotor.setVelocity(rpm * SHOOTER_TICKS_PER_REV / 60.0);
     }
 
+    /** Apply shooter PIDF with F scaled for the present battery voltage. */
+    private void applyShooterPidf() {
+        double volts = batterySensor.getVoltage();
+        lastCompVoltage = volts;
+        double f = SHOOTER_kF * SHOOTER_TUNED_VOLTAGE / Math.max(volts, 9.0);
+        shooterMotor.setVelocityPIDFCoefficients(
+                SHOOTER_kP, SHOOTER_kI, SHOOTER_kD, f);
+    }
     /** Current shooter flywheel speed in RPM, measured from the encoder. */
     public double getShooterRpm() {
         return shooterMotor.getVelocity() * 60.0 / SHOOTER_TICKS_PER_REV;
