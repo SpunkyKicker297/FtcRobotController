@@ -31,12 +31,12 @@ public class ShooterSequence {
     //  TUNE THESE
     // ---------------------------------------------------------------------
     /** Requested flywheel speed (X-rpm). Set this to the speed that shoots well. */
-    public static final double TARGET_RPM = 2600.0;
+    public static final double TARGET_RPM = 2575.0;
     /** How close to the target counts as "up to speed". */
-    public static final double RPM_TOLERANCE = 70.0;
+    public static final double RPM_TOLERANCE = 200.0;
     /** RPM must stay within tolerance this long (seconds) before the gate opens,
      *  so a momentary pass through the target doesn't trigger it. */
-    public static final double STABLE_SECONDS = .5;
+    public static final double STABLE_SECONDS = .25;
     /** After the gate opens, wait this long (seconds) before the SECONDARY intake
      *  starts, so pollen isn't pushed into a gate that's still moving.
      *  Shared with TeleOp (ContinuousShooter). */

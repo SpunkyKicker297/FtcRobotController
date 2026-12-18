@@ -13,6 +13,8 @@
  *                     for easier, more precise control (great for new drivers).
  *   Right bumper (hold) -> run PRIMARY intake IN
  *   Left bumper  (hold) -> run PRIMARY intake OUT (eject)
+ *   D-pad Down (press)  -> FLOWER ARM down (pull pollen out of a flower)
+ *   D-pad Up   (press)  -> FLOWER ARM up (retract)
  *
  * SHOOTER controls (gamepad2 = second controller):
  *   The FLYWHEEL spins up at PLAY and runs for the whole TeleOp.
@@ -95,6 +97,12 @@ public class TeleOpDrive extends LinearOpMode {
                 robot.stopIntake();
             }
 
+            // ---------- FLOWER ARM (gamepad1 D-pad, press to move) ----------
+            if (gamepad1.dpad_down) {
+                robot.flowerArmDown();
+            } else if (gamepad1.dpad_up) {
+                robot.flowerArmUp();
+            }
             // ---------- SHOOTER (gamepad2 Cross, press to fire / cease fire) ----------
             // The flywheel is always spinning. Cross opens the gate and runs the
             // feed intake (only once the flywheel is at speed); press again to stop.
@@ -111,6 +119,10 @@ public class TeleOpDrive extends LinearOpMode {
             telemetry.addData("Mode", (speedScale == 1.0) ? "TURBO" : "Normal");
             telemetry.addData("Axial / Lateral / Yaw", "%.2f / %.2f / %.2f",
                     axial, lateral, yaw);
+            telemetry.addData("Flower arm", "%.3f (up=%.3f, down=%.3f)",
+                    robot.getFlowerArmPosition(),
+                    RobotHardware.FLOWER_ARM_UP_POSITION,
+                    RobotHardware.FLOWER_ARM_DOWN_POSITION);
             telemetry.addData("Shooter state", shooter.getState());
             telemetry.addData("Flywheel RPM", "%.0f / %.0f",
                     robot.getShooterRpm(), ShooterSequence.TARGET_RPM);

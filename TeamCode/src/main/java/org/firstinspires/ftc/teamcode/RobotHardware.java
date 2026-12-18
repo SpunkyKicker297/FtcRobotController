@@ -51,6 +51,8 @@ public class RobotHardware {
 
     // Servo that opens/closes the gate letting pollen into the flywheel.
     private Servo controlGate = null;
+    // Servo that pivots the flower arm down (to pull pollen out) and back up.
+    private Servo flowerArm = null;
 
     // The REV Control Hub has a built-in IMU (orientation sensor). We use it to
     // make accurate turns (e.g. exactly 90 degrees).
@@ -80,15 +82,17 @@ public class RobotHardware {
     //   causes the overshoot-then-undershoot swing.
     //   P corrects the remaining error. Raise if recovery is slow; lower if it
     //   oscillates.
-    public static final double SHOOTER_kP = 10.0;
+    public static final double SHOOTER_kP = 30.0;
     public static final double SHOOTER_kI = 0.0;
     public static final double SHOOTER_kD = 0.0;
     // Tune this directly. (Was 32767 / 5500 RPM free speed = ~12.8.)
-    public static final double SHOOTER_kF = 13.4;
+    // 13.4 settled at ~2450 RPM for a 2600 target at 12.56 V, so raised to ~14.6.
+    public static final double SHOOTER_kF = 14.6;
     // Battery voltage at which SHOOTER_kF was tuned. Use the voltage you see
     // on the Driver Station while tuning. F is scaled by (this / current volts)
     // so the wheel holds the same RPM as the battery drains.
-    public static final double SHOOTER_TUNED_VOLTAGE = 12.33;
+    public static final double SHOOTER_TUNED_VOLTAGE = 12.56;
+
     // ------------------------------------------------------------------
     //  Control gate servo  --  TUNE THESE
     // ------------------------------------------------------------------
@@ -97,12 +101,28 @@ public class RobotHardware {
     public static final double SERVO_RANGE_DEGREES = 300.0;
     // How far the gate swings between closed and open (15-20 degrees).
     public static final double GATE_TRAVEL_DEGREES = 30.0;
+    // ------------------------------------------------------------------
+    //  Flower arm servo  --  TUNE THESE (stub values, not yet tested)
+    // ------------------------------------------------------------------
+    // The arm pivots FLOWER_ARM_TRAVEL_DEGREES between up (stowed) and down
+    // (reaching into the flower). Servo positions are 0.0 - 1.0 over
+    // SERVO_RANGE_DEGREES. If the arm moves the wrong way, swap the two
+    // positions below (or use setFlowerArmPosition() to find the right values).
+    public static final double FLOWER_ARM_TRAVEL_DEGREES = 100.0;
+    // Confirmed on the robot with FlowerArmServoTuner: the LOWER servo value is
+    // DOWN and the HIGHER value is UP, so UP is one full travel above DOWN.
+    // Servo position when the arm is DOWN (reaching into the flower).
+    public static final double FLOWER_ARM_DOWN_POSITION = 0.10;
+    // Servo position when the arm is UP (retracted / s_towed).
+    public static final double FLOWER_ARM_UP_POSITION =
+            FLOWER_ARM_DOWN_POSITION + (FLOWER_ARM_TRAVEL_DEGREES / SERVO_RANGE_DEGREES);
+
     // Servo positions can only be 0.0 to 1.0 (no negative values), so we place the
     // OPEN position slightly above 0.0 and put CLOSED one full travel beyond it.
     // On this robot a HIGHER servo value LOWERS the gate.
     //
     // Servo position (0.0-1.0) when the gate is OPEN. Adjust to your mounting.
-    public static final double GATE_OPEN_POSITION = 0.175;
+    public static final double GATE_OPEN_POSITION = 0.155;
     // Servo position when the gate is CLOSED: GATE_TRAVEL_DEGREES further from open.
     // Opening the gate moves it back exactly GATE_TRAVEL_DEGREES.
     //public static final double GATE_CLOSED_POSITION = GATE_OPEN_POSITION + (GATE_TRAVEL_DEGREES / SERVO_RANGE_DEGREES);
@@ -164,6 +184,8 @@ public class RobotHardware {
         intake2Motor = hardwareMap.get(DcMotor.class, "intake_2");
         shooterMotor = hardwareMap.get(DcMotorEx.class, "shooter_1");
         controlGate  = hardwareMap.get(Servo.class, "control_gate_1");
+        // TODO: add a servo named "flower_arm" to the robot configuration.
+        flowerArm    = hardwareMap.get(Servo.class, "flower_arm");
 
         // Set directions so positive power does the "useful" thing. Flip any of
         // these to REVERSE if the motor runs the wrong way during testing.
@@ -183,6 +205,8 @@ public class RobotHardware {
 
         // Start with the gate closed.
         controlGate.setPosition(GATE_CLOSED_POSITION);
+        // Start with the flower arm stowed up.
+        flowerArm.setPosition(FLOWER_ARM_UP_POSITION);
 
         // Intake: BRAKE so game elements don't slip back out when it stops.
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -383,6 +407,26 @@ public class RobotHardware {
     /** The last position commanded to the control gate servo (0.0 - 1.0). */
     public double getGatePosition() {
         return controlGate.getPosition();
+    }
+
+    /** Pivot the flower arm DOWN to pull pollen out of a flower. */
+    public void flowerArmDown() {
+        flowerArm.setPosition(FLOWER_ARM_DOWN_POSITION);
+    }
+
+    /** Pivot the flower arm back UP (retracted). */
+    public void flowerArmUp() {
+        flowerArm.setPosition(FLOWER_ARM_UP_POSITION);
+    }
+
+    /** Move the flower arm to any servo position (clamped to 0.0 - 1.0). Handy for tuning. */
+    public void setFlowerArmPosition(double position) {
+        flowerArm.setPosition(Math.max(0.0, Math.min(1.0, position)));
+    }
+
+    /** The last position commanded to the flower arm servo (0.0 - 1.0). */
+    public double getFlowerArmPosition() {
+        return flowerArm.getPosition();
     }
 
     /** Open the control gate so pollen can reach the flywheel. */
